@@ -1,0 +1,41 @@
+{
+  "corpus_type": "synthetic_training_guide",
+  "notice": "Every entry in this corpus is synthetic application guidance created for this learner-pack demo. It is not client policy, a real claim record, or external legal advice.",
+  "documents": [
+    {
+      "id": "SYN-GUIDE-001",
+      "title": "Purpose and limits of the claims workbench",
+      "source_file": "project/data/synthetic/rag_documents.json",
+      "synthetic": true,
+      "content": "The Project Sankalp training workbench supports exact claim-register lookup and descriptive claims-register reporting. It is read-only. It does not decide eligibility, approve or reject claims, establish a duplicate, determine an SLA breach, issue a credit note, or write to a client system. A person with the applicable authority makes business decisions."
+    },
+    {
+      "id": "SYN-GUIDE-002",
+      "title": "How to read claim-review results",
+      "source_file": "project/data/synthetic/rag_documents.json",
+      "synthetic": true,
+      "content": "A claim review uses the exact identifier supplied by the user. No exact match means not found in the supplied extract; it does not mean that no record exists elsewhere. Matching stockist and batch history is a review candidate, not proof of a duplicate. Missing or conflicting information should be reviewed by an authorized person. Source filename and CSV row references identify the supplied evidence."
+    },
+    {
+      "id": "SYN-GUIDE-003",
+      "title": "How to interpret descriptive reports",
+      "source_file": "project/data/synthetic/rag_documents.json",
+      "synthetic": true,
+      "content": "Claims reports group supplied rows using the recorded claim_date and label that date basis. They are descriptive extract views, not signed financial reconciliations. Missing monetary values are counted and not silently changed to zero. Raw rows are retained; any repeat candidates are disclosed rather than silently removed. Source references may be capped and the response states when truncation occurred."
+    },
+    {
+      "id": "SYN-GUIDE-004",
+      "title": "Synthetic example of safe review language",
+      "source_file": "project/data/synthetic/rag_documents.json",
+      "synthetic": true,
+      "content": "Synthetic example only: when an illustrative record has incomplete supporting evidence, safe wording is 'needs review; verify the source documents.' Do not call the record invalid, fraudulent, ineligible, or recoverable based only on missing fields. This example contains no real business record or policy conclusion."
+    },
+    {
+      "id": "SYN-GUIDE-005",
+      "title": "Forecasting and deployment status",
+      "source_file": "project/data/synthetic/rag_documents.json",
+      "synthetic": true,
+      "content": "The training pilot does not generate demand forecasts and has no validated forecast back-test. Do not claim forecast uplift or annual savings without an owner-approved baseline and evaluation. The application is verified locally; deployment, data authorization, privacy review, reviewer access, and owner validation are separate open gates. Never enter customer identifiers, claim records, or confidential business data into the synthetic guide."
+    }
+  ]
+}
