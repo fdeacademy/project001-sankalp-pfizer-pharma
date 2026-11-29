@@ -28,22 +28,24 @@ The packager validates and copies only `expiry_claims.csv`, `batch_master.csv`, 
 
 ## Run locally
 
-From this directory, install the declared dependencies and run:
+From this directory, install the declared dependencies and start with:
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m pip install uvicorn pytest httpx
 python -m pytest -q
-python -m uvicorn app:app --reload
+python run.py
 ```
 
 Open `http://127.0.0.1:8000`.
+
+On the first launch, `run.py` creates `.env` from `.env.example` if needed. If neither `OPENROUTER_API_KEY` nor `OPENAI_API_KEY` is configured in `.env` (or the process environment), it offers a hidden key-entry prompt for the optional synthetic guide. Press Enter to skip; claim review and reports still work without a key. If a key is already configured, setup is skipped. Do not commit `.env` or share its contents.
 
 ## Optional synthetic RAG guide
 
 The claim-review and claims-report routes are deterministic and work without a model key. The separate `POST /api/guide/ask` route retrieves up to three relevant entries from `data/synthetic/rag_documents.json` and uses LangGraph plus an OpenAI-compatible chat model to answer only from those retrieved entries. The corpus is synthetic application guidance, not client policy, a real claim record, or legal advice.
 
-Copy `.env.example` to `.env` and set **one** provider key, locally only:
+You can also configure **one** provider key manually in `.env`:
 
 ```text
 OPENROUTER_API_KEY=your-rotated-openrouter-key
