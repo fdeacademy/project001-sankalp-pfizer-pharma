@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112d3b">
+  <title>Project Sankalp | Claims workbench</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-mark" aria-hidden="true">PS</div>
+      <div>
+        <p class="eyebrow">PROJECT SANKALP <span class="header-divider">/</span> TRAINING PILOT</p>
+        <h1>Claims workbench</h1>
+      </div>
+      <div class="header-status"><span class="status-dot"></span> READ-ONLY ENVIRONMENT</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="intro-title">
+      <div class="intro-copy">
+        <p class="eyebrow">EVIDENCE-LED REVIEW</p>
+        <h2 id="intro-title">Clarity for every claim.<br><span>Control stays with you.</span></h2>
+        <p>Inspect a supplied claim record or build a period view from the register. Every result preserves its source trail and leaves decisions with the responsible people.</p>
+      </div>
+      <aside class="principle-card" aria-label="Pilot control">
+        <div class="principle-icon" aria-hidden="true">✓</div>
+        <div>
+          <p class="eyebrow">PILOT CONTROL</p>
+          <strong>Evidence, not adjudication</strong>
+          <span>No eligibility decisions. No financial actions. No client-system writes.</span>
+        </div>
+      </aside>
+    </section>
+
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">WORKSPACE</p>
+        <h2>Choose a workflow</h2>
+      </div>
+      <p>Two deterministic tools · separate synthetic guide</p>
+    </div>
+
+    <div class="workbench-grid">
+      <section class="panel" aria-labelledby="review-title">
+        <div class="panel-heading">
+          <span class="step-number">01</span>
+          <div>
+            <p class="eyebrow">SINGLE RECORD</p>
+            <h2 id="review-title">Review a claim</h2>
+          </div>
+          <span class="panel-mark claim-mark" aria-hidden="true">↗</span>
+        </div>
+        <p class="panel-copy">Retrieve one record using its exact claim number. Formatting is preserved; no fuzzy match is attempted.</p>
+        <form id="claim-form">
+          <label for="claim-no">Claim reference</label>
+          <div class="input-row">
+            <input id="claim-no" name="claim_no" maxlength="80" autocomplete="off" placeholder="e.g. DEMO-CLM-001" required>
+            <button type="submit">Find claim <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+        <div id="claim-status" class="form-status" role="status" aria-live="polite"></div>
+        <section id="claim-result" class="result" aria-live="polite" hidden></section>
+      </section>
+
+      <section class="panel" aria-labelledby="report-title">
+        <div class="panel-heading">
+          <span class="step-number report-step">02</span>
+          <div>
+            <p class="eyebrow">PERIOD SUMMARY</p>
+            <h2 id="report-title">Explore the register</h2>
+          </div>
+          <span class="panel-mark report-mark" aria-hidden="true">▤</span>
+        </div>
+        <p class="panel-copy">View register rows by recorded claim date, with optional exact stockist filtering. This is not a financial reconciliation.</p>
+        <form id="report-form">
+          <div class="field-grid">
+            <div>
+              <label for="period-start">From</label>
+              <input id="period-start" name="period_start" type="date" min="2024-04-01" max="2026-09-30" value="2024-04-01" required>
+            </div>
+            <div>
+              <label for="period-end">Through</label>
+              <input id="period-end" name="period_end" type="date" min="2024-04-01" max="2026-09-30" value="2024-04-30" required>
+            </div>
+          </div>
+          <label for="stockist-code">Stockist code <span class="optional">OPTIONAL · EXACT MATCH</span></label>
+          <input id="stockist-code" name="stockist_code" maxlength="80" autocomplete="off" placeholder="e.g. STK-DEMO-01">
+          <button type="submit" class="report-button">Build period view <span aria-hidden="true">→</span></button>
+        </form>
+        <div id="report-status" class="form-status" role="status" aria-live="polite"></div>
+        <section id="report-result" class="result" aria-live="polite" hidden></section>
+      </section>
+    </div>
+
+    <section class="panel guide-panel" aria-labelledby="guide-title">
+      <div class="panel-heading">
+        <span class="step-number guide-step">03</span>
+        <div>
+          <p class="eyebrow">RAG · SYNTHETIC GUIDE</p>
+          <h2 id="guide-title">Ask the project guide</h2>
+        </div>
+        <span class="panel-mark guide-mark" aria-hidden="true">✦</span>
+      </div>
+      <p class="panel-copy">A language model answers only from a small, labeled synthetic guide corpus. It cannot look up claims or make policy decisions.</p>
+      <form id="guide-form">
+        <label for="guide-question">Question about the demo workflow</label>
+        <textarea id="guide-question" name="question" maxlength="500" rows="3" placeholder="e.g. What does a needs-review result mean?" required></textarea>
+        <div class="guide-submit-row">
+          <span class="guide-data-notice">Your question and retrieved synthetic text go to the configured OpenAI or OpenRouter provider. Never enter claim data, identifiers, names, or confidential information.</span>
+          <button type="submit" class="guide-button">Ask guide <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+      <div id="guide-status" class="form-status" role="status" aria-live="polite"></div>
+      <section id="guide-result" class="result" aria-live="polite" hidden></section>
+    </section>
+
+    <aside class="control-note" aria-label="Important limitations">
+      <span class="control-icon" aria-hidden="true">i</span>
+      <div>
+        <strong>Decision authority remains with the business owner</strong>
+        <p>Outputs are evidence-linked diagnostics only. They do not approve or reject claims, determine eligibility, establish duplicates, or trigger financial actions. Missing or policy-dependent facts require human review.</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Fictional training case · Not a Pfizer system or endorsed design</span>
+    <span>Read-only by design <i aria-hidden="true"></i> Human decision ownership</span>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>
