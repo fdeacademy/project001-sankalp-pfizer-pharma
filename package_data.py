@@ -1,4 +1,4 @@
-"""Package only the source extracts required by the read-only workflows."""
+"""Package the supplied synthetic source extracts for the read-only workbench."""
 
 import argparse
 import csv
@@ -30,6 +30,7 @@ class PackageManifest(TypedDict):
     format_version: int
     dataset_counts: DatasetCounts
     files: dict[str, FileMetadata]
+    source_row_map_sha256: str | None
 
 
 REQUIRED_FILES = (
@@ -37,10 +38,14 @@ REQUIRED_FILES = (
     "batch_master.csv",
     "stockist_master.csv",
     "sku_master.csv",
+    "claim_emails.csv",
+    "cnf_stock_snapshot.csv",
+    "primary_sales.csv",
 )
 PROJECT_ROOT = Path(__file__).resolve().parent
-DEFAULT_SOURCE = PROJECT_ROOT / "data" / "demo"
+DEFAULT_SOURCE = PROJECT_ROOT / "data" / "refined"
 DEFAULT_DESTINATION = PROJECT_ROOT / "data" / "packaged"
+SOURCE_ROW_MAP = "source_row_map.json"
 
 
 def _sha256(path: Path) -> str:
@@ -86,6 +91,13 @@ def package_data(source: Path, destination: Path) -> PackageManifest:
             "sha256": _sha256(destination_file),
         }
 
+    source_row_map = source / SOURCE_ROW_MAP
+    source_row_map_hash = None
+    if source_row_map.is_file():
+        packaged_row_map = destination / SOURCE_ROW_MAP
+        _atomic_copy(source_row_map, packaged_row_map)
+        source_row_map_hash = _sha256(packaged_row_map)
+
     packaged = SourceDataset.load(destination)
     packaged_counts: DatasetCounts = {
         "claim_rows": len(packaged.claims),
@@ -106,6 +118,7 @@ def package_data(source: Path, destination: Path) -> PackageManifest:
         "format_version": 1,
         "dataset_counts": packaged_counts,
         "files": file_manifest,
+        "source_row_map_sha256": source_row_map_hash,
     }
     manifest_path = destination / "manifest.json"
     manifest_tmp = destination / ".manifest.json.tmp"

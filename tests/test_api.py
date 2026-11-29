@@ -9,7 +9,7 @@ from app import MAX_SOURCE_REFS_IN_RESPONSE, app
 import agent.workflows as workflows
 
 
-DEMO_DATA = Path(__file__).resolve().parents[1] / "data" / "demo"
+TEST_DATA = Path(__file__).resolve().parent / "fixtures" / "demo"
 
 
 def test_health_does_not_require_a_model_key():
@@ -28,10 +28,10 @@ def test_health_does_not_require_a_model_key():
     assert body["model_key_required"] is False
 
 
-def test_vercel_health_reads_the_configured_demo_extracts(monkeypatch):
+def test_vercel_health_reads_the_configured_test_extracts(monkeypatch):
     workflows._default_dataset.cache_clear()
     workflows._default_workflow.cache_clear()
-    monkeypatch.setenv("SANKALP_DATA_DIR", str(DEMO_DATA))
+    monkeypatch.setenv("SANKALP_DATA_DIR", str(TEST_DATA))
     monkeypatch.setenv("VERCEL", "1")
     try:
         response = TestClient(app).get("/api/health")
@@ -123,7 +123,7 @@ def test_claims_report_is_capped_and_explicit_about_truncation(
     import csv
     import shutil
 
-    claim_source = DEMO_DATA / "expiry_claims.csv"
+    claim_source = TEST_DATA / "expiry_claims.csv"
     with claim_source.open(encoding="utf-8", newline="") as stream:
         reader = csv.DictReader(stream)
         rows = list(reader)
@@ -133,7 +133,7 @@ def test_claims_report_is_capped_and_explicit_about_truncation(
         writer.writeheader()
         writer.writerows(rows * 30)
     for filename in ("batch_master.csv", "stockist_master.csv", "sku_master.csv"):
-        shutil.copyfile(DEMO_DATA / filename, tmp_path / filename)
+        shutil.copyfile(TEST_DATA / filename, tmp_path / filename)
 
     workflows._default_dataset.cache_clear()
     workflows._default_workflow.cache_clear()

@@ -45,7 +45,7 @@ def _write_report_fixture(directory: Path) -> None:
 
 def test_claim_diagnostics_are_candidates_not_decisions():
     dataset = SourceDataset.load(
-        Path(__file__).resolve().parents[1] / "data" / "demo"
+        Path(__file__).resolve().parent / "fixtures" / "demo"
     )
     claim = dataset.claims_by_number("DEMO-CLM-001")[0]
     result = diagnose_claim(claim, dataset)
@@ -60,7 +60,7 @@ def test_claim_diagnostics_are_candidates_not_decisions():
 
 def test_claim_report_keeps_raw_rows_and_marks_partial_amounts():
     dataset = SourceDataset.load(
-        Path(__file__).resolve().parents[1] / "data" / "demo"
+        Path(__file__).resolve().parent / "fixtures" / "demo"
     )
     report = claims_report(
         dataset,
@@ -96,7 +96,7 @@ def test_report_marks_missing_values_and_duplicate_raw_rows(tmp_path: Path):
 
 def test_report_rejects_reversed_period():
     dataset = SourceDataset.load(
-        Path(__file__).resolve().parents[1] / "data" / "demo"
+        Path(__file__).resolve().parent / "fixtures" / "demo"
     )
     try:
         claims_report(

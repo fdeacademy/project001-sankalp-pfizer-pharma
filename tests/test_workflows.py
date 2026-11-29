@@ -8,7 +8,7 @@ from agent.workflows import build_workflow
 
 
 def _workflow():
-    data = Path(__file__).resolve().parents[1] / "data" / "demo"
+    data = Path(__file__).resolve().parent / "fixtures" / "demo"
     return build_workflow(SourceDataset.load(data))
 
 

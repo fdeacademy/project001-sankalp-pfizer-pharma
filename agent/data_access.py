@@ -1,6 +1,7 @@
 """Typed, read-only access to the supplied claims and reference extracts."""
 
 import csv
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -96,10 +97,27 @@ class SourceDataset:
     @classmethod
     def load(cls, data_dir: Path | None = None) -> "SourceDataset":
         directory = data_dir or default_data_dir()
-        claim_rows = _read_csv(directory / "expiry_claims.csv", CLAIM_COLUMNS)
-        batch_rows = _read_csv(directory / "batch_master.csv", BATCH_COLUMNS)
-        stockist_rows = _read_csv(directory / "stockist_master.csv", STOCKIST_COLUMNS)
-        sku_rows = _read_csv(directory / "sku_master.csv", SKU_COLUMNS)
+        source_row_map = _load_source_row_map(directory)
+        claim_rows = _read_csv(
+            directory / "expiry_claims.csv",
+            CLAIM_COLUMNS,
+            source_row_map.get("expiry_claims.csv"),
+        )
+        batch_rows = _read_csv(
+            directory / "batch_master.csv",
+            BATCH_COLUMNS,
+            source_row_map.get("batch_master.csv"),
+        )
+        stockist_rows = _read_csv(
+            directory / "stockist_master.csv",
+            STOCKIST_COLUMNS,
+            source_row_map.get("stockist_master.csv"),
+        )
+        sku_rows = _read_csv(
+            directory / "sku_master.csv",
+            SKU_COLUMNS,
+            source_row_map.get("sku_master.csv"),
+        )
         claims = tuple(_claim_record(row) for row in claim_rows)
         return cls(
             claims=claims,
@@ -140,18 +158,50 @@ def default_data_dir() -> Path:
             configured_path = project_root / configured_path
         return configured_path.resolve()
 
+    refined_data = project_root / "data" / "refined"
     packaged_data = project_root / "data" / "packaged"
-    source_data = project_root.parent / "data-pack" / "data"
     if os.environ.get("VERCEL") and packaged_data.is_dir():
         return packaged_data
-    if source_data.is_dir():
-        return source_data
+    if refined_data.is_dir():
+        return refined_data
     if packaged_data.is_dir():
         return packaged_data
-    return project_root / "data" / "demo"
+    return refined_data
 
 
-def _read_csv(path: Path, required_columns: set[str]) -> tuple[SourceRow, ...]:
+def _load_source_row_map(data_dir: Path) -> dict[str, tuple[int, ...]]:
+    path = data_dir / "source_row_map.json"
+    if not path.exists():
+        return {}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise DataSourceError("source_row_map.json is unavailable or invalid") from error
+
+    if not isinstance(payload, dict):
+        raise DataSourceError("source_row_map.json has an invalid structure")
+    source_files = payload.get("source_files")
+    if payload.get("format_version") != 1 or not isinstance(source_files, dict):
+        raise DataSourceError("source_row_map.json has an invalid structure")
+
+    row_map: dict[str, tuple[int, ...]] = {}
+    for filename, rows in source_files.items():
+        if (
+            not isinstance(filename, str)
+            or not isinstance(rows, list)
+            or any(type(row) is not int or row < 2 for row in rows)
+            or any(current <= previous for previous, current in zip(rows, rows[1:]))
+        ):
+            raise DataSourceError("source_row_map.json has invalid source row numbers")
+        row_map[filename] = tuple(rows)
+    return row_map
+
+
+def _read_csv(
+    path: Path,
+    required_columns: set[str],
+    source_row_numbers: tuple[int, ...] | None = None,
+) -> tuple[SourceRow, ...]:
     try:
         stream = path.open(encoding="utf-8-sig", newline="")
     except FileNotFoundError as error:
@@ -173,8 +223,22 @@ def _read_csv(path: Path, required_columns: set[str]) -> tuple[SourceRow, ...]:
                 raise DataSourceError(
                     f"Malformed CSV row in {path.name} at source row {line_number}"
                 )
+            row_index = len(rows)
+            if source_row_numbers is not None and row_index >= len(source_row_numbers):
+                raise DataSourceError(
+                    f"source_row_map.json has too few rows for {path.name}"
+                )
+            source_row = (
+                source_row_numbers[row_index]
+                if source_row_numbers is not None
+                else line_number
+            )
             raw = MappingProxyType(dict(row))
-            rows.append(SourceRow(SourceRef(path.name, line_number), raw))
+            rows.append(SourceRow(SourceRef(path.name, source_row), raw))
+        if source_row_numbers is not None and len(rows) != len(source_row_numbers):
+            raise DataSourceError(
+                f"source_row_map.json row count does not match {path.name}"
+            )
     return tuple(rows)
 
 

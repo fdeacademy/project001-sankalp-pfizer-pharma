@@ -12,11 +12,12 @@ agent/workflows.py     LangGraph claim, report, and guide branches
 agent/rag.py           Synthetic-corpus retrieval and optional guide LLM
 public/                Responsive workbench
 tests/                 API, loader, rules, workflow tests
-data/demo/             Small synthetic records for local run and tests
+data/refined/           Full synthetic source extracts supplied for the workbench
 data/synthetic/        Synthetic-only RAG guide; not client data or policy
+tests/fixtures/demo/   Small isolated fixtures for deterministic tests
 ```
 
-The app defaults to the synthetic records in `data/demo`. Set `SANKALP_DATA_DIR` to use a different approved local extract directory; a relative value is resolved from this project directory. Never commit source extracts, customer information, recordings, or case documents. The `.gitignore` excludes local example and packaged CSVs.
+The app defaults to the synthetic records in `data/refined`. It includes seven source files: expiry claims, batch and stockist masters, SKU master, claim emails, CNF stock snapshot, and primary sales. The current claim-review and claims-report workflows read the first four relevant claim/reference extracts; the three additional files are included as source data but are not yet used by those workflows. All original rows are retained, including exact full-row repeats, so source-row lineage and descriptive raw-row behavior remain intact. Set `SANKALP_DATA_DIR` to use a different approved local extract directory; a relative value is resolved from this project directory. Never commit non-synthetic source extracts, customer information, recordings, or case documents.
 
 Create or refresh the package from this directory:
 
@@ -24,28 +25,26 @@ Create or refresh the package from this directory:
 python package_data.py
 ```
 
-The packager validates and copies only `expiry_claims.csv`, `batch_master.csv`, `stockist_master.csv`, and `sku_master.csv` into `data/packaged`, then writes `manifest.json` with row counts, file sizes, and SHA-256 hashes. Its default source is the synthetic demo data. Do not package, commit, or deploy non-synthetic records without explicit authorization and an approved access-controlled host. The synthetic RAG corpus is stored at `data/synthetic/rag_documents.json`; every entry is labeled synthetic.
+The packager validates the four extracts used by the workflows, copies all seven supplied CSVs into `data/packaged`, and writes `manifest.json` with row counts, file sizes, and SHA-256 hashes. Its default source is `data/refined`. The smaller `tests/fixtures/demo/` files are test-only and are not the app's default data. Do not package, commit, or deploy non-synthetic records without explicit authorization and an approved access-controlled host. The synthetic RAG corpus is stored at `data/synthetic/rag_documents.json`; every entry is labeled synthetic.
 
 ## Run locally
 
-From this directory, install the declared dependencies and start with:
+From this directory, install the declared dependencies and run:
 
 ```powershell
 python -m pip install -r requirements.txt
 python -m pip install uvicorn pytest httpx
 python -m pytest -q
-python run.py
+python -m uvicorn app:app --reload
 ```
 
 Open `http://127.0.0.1:8000`.
-
-On the first launch, `run.py` creates `.env` from `.env.example` if needed. If neither `OPENROUTER_API_KEY` nor `OPENAI_API_KEY` is configured in `.env` (or the process environment), it offers a hidden key-entry prompt for the optional synthetic guide. Press Enter to skip; claim review and reports still work without a key. If a key is already configured, setup is skipped. Do not commit `.env` or share its contents.
 
 ## Optional synthetic RAG guide
 
 The claim-review and claims-report routes are deterministic and work without a model key. The separate `POST /api/guide/ask` route retrieves up to three relevant entries from `data/synthetic/rag_documents.json` and uses LangGraph plus an OpenAI-compatible chat model to answer only from those retrieved entries. The corpus is synthetic application guidance, not client policy, a real claim record, or legal advice.
 
-You can also configure **one** provider key manually in `.env`:
+Copy `.env.example` to `.env` and set **one** provider key, locally only:
 
 ```text
 OPENROUTER_API_KEY=your-rotated-openrouter-key
@@ -57,8 +56,8 @@ Or set `OPENAI_API_KEY` and `OPENAI_MODEL`. OpenRouter keys use the OpenRouter e
 ## API routes
 
 - `GET /api/health`
-- `POST /api/claims/review` with `{"claim_no":"DEMO-CLM-001"}`
-- `POST /api/reports/claims` with `{"period_start":"2024-04-01","period_end":"2024-04-30","stockist_code":"STK-DEMO-01"}`; stockist code is optional.
+- `POST /api/claims/review` with an exact `claim_no` from `data/refined/expiry_claims.csv`
+- `POST /api/reports/claims` with a date range and optional exact stockist code from `data/refined/stockist_master.csv`.
 - `POST /api/guide/ask` with `{"question":"What does a needs-review result mean?"}`; synthetic guide only, optional model key.
 
 Claims are matched exactly. Repeated identifiers and history matches remain review candidates. Reports use the supplied `claim_date` as a descriptive grouping field and do not silently deduplicate rows or replace missing amounts with zero. These outputs are not policy or financial decisions.
@@ -73,4 +72,4 @@ Run the unit and API tests from this directory:
 python -m pytest -q
 ```
 
-The synthetic demo data is for software demonstration and test coverage only. Results from it are not business findings or acceptance evidence. The project requires business UAT, policy review, and deployment authorization before any non-synthetic use.
+The synthetic data is for software demonstration and test coverage only. Results from it are not business findings or acceptance evidence. The project requires business UAT, policy review, and deployment authorization before any non-synthetic use.

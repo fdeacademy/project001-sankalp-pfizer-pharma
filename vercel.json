@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "app.py": {
-      "includeFiles": "{data/demo/**,data/synthetic/**}",
+      "includeFiles": "{data/refined/**,data/packaged/**,data/synthetic/**}",
       "excludeFiles": "{tests/**,data/*.csv}"
     }
   }
